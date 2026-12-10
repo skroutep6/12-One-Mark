@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson 7: Wave Optics - Online Test</title>
+  <link rel="stylesheet" href="css/stylequiz.css">
+</head>
+<body>
+
+  <div class="container">
+    <button type="button" onclick="window.location.href='./+2.html'" class="btn-back">← Back to Lessons</button>
+    
+    <header>
+      <h2>Lesson 7: Wave Optics</h2>
+    </header>
+
+    <form id="quiz-form">
+      <div class="student-card">
+        <h3 style="margin-top: 0; color: #1e40af;">Student Information</h3>
+        <div class="input-group">
+          
+          <div class="input-field">
+            <label for="section-select">Select Section *</label>
+            <select id="section-select" required onchange="updateNameDropdown()">
+              <option value="">-- Choose Section --</option>
+              <option value="A1">XII - A1</option>
+              <option value="A2">XII - A2</option>
+              <option value="B1">XII - B1</option>
+              <option value="B2">XII - B2</option>
+            </select>
+          </div>
+
+          <div class="input-field">
+            <label for="name-select">Select Student Name *</label>
+            <select id="name-select" required disabled>
+              <option value="">-- Select Section First --</option>
+            </select>
+          </div>
+
+        </div>
+      </div>
+
+      <div id="questions-list"></div>
+
+      <button type="submit" id="submit-btn">Submit Test & Record Score</button>
+    </form>
+
+    <div id="results-panel" class="hidden">
+      <div class="result-box">
+        <h2 style="color: #047857;">Test Submitted Successfully!</h2>
+        <p id="score-text" style="font-size: 26px; font-weight: bold; margin: 15px 0;"></p>
+        <p>✅ Your latest score has been updated in your teacher's spreadsheet.</p>
+        <button type="button" onclick="window.location.href='./index.html'" style="width: auto; margin-top: 15px;">Return to Main Dashboard</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CHAPTER_NUMBER = 7; // Uniquely identifies Chapter 2 for Google Sheets
+
+    const studentDatabase = {
+      "A1": [
+        "ANUPRIYA  P", "BHOOMIKA  B", "BHOOMIKA S", "DAKSHITA   K", "JANANI  B",
+        "JEEVA SUDHIKSHA  K", "JEEVANAA  G  N", "KIRSHNITHA  S", "LATIKASRI R", "MALINI  V",
+        "ROHIDHASRI S KA", "SANJANA  B", "SANMATHI  M  R", "SASMITHA  M", "SUBA SHREE S",
+        "THIVYA SRI S", "ABDUL RAHMAN  S", "AROMAL  KRISHNAN  M", "ASHWIN  S", "DHAVAMANI  G",
+        "GOWTHAM G", "GOWTHAM N", "HARITH  P  V", "JAGADHEESWARAN  R  A", "KISHOR L",
+        "KISHORE V", "MITHUN P", "MOHAMED ABUBAKAR SITHIK  K", "MUKILAN  K", "NAGASABARI  A  S",
+        "NITIN S", "RITHISH S", "ROSHAN IRFAN  R", "SAILES P", "SAKTHIVELAVAN B",
+        "SANJAYRAAM  S", "SANTHOSHKUMAR  K", "SARATHI K", "VENUPRASATH K"
+      ],
+      "A2": [
+        "DEVADHARSHINI R", "DIVYA  E", "HARSINI V", "LOGAPRIYA  S", "MAHALAKSHMI  R",
+        "PRATEESHA S", "THANUJASHREE S", "YUVATHI V", "BHARANEEDHARAN M S", "CIBICHAKRAVARTHI  P",
+        "HARISH M", "HARISHANKAR R", "KHARISHRAJ V", "MITHUL VARSHAN D", "MOURISH G S",
+        "MUGESHKUMAR A", "NAVADEEPKUMAR S", "PRABANJAN S B", "PRATHOSH C", "PRIYADHARSAN S",
+        "RAGUVEER S", "RAVIBALAN  K", "SARAN M", "SARAVANAN P", "SAURAV M",
+        "SHAMSUDEEN J", "SIVAPRAKASH M", "VARUN KARTHICK  N", "VISHOK  Y"
+      ],
+      "B1": [
+        "AABHA  S", "HEMAYAALHINI  S", "KANISHKA  A", "KARSNA H", "LAKSHANA M",
+        "MABIVARSHNI S B", "MATHUSREE M", "NITHELLA SRE G A", "PAVITHRA R", "POORVIKA  K",
+        "RITHIKASHREE  M  A", "SHUBHA HARINI A M", "SRI SAHANA  R", "SUTHIKSHA  R", "TEJASWANI  S  L",
+        "VINUNI P", "VIVANDISHA P M", "YUVASRI M", "GOKUL S", "KAMALESH S",
+        "PRITHWIRAJ J", "RISHIKESAV V", "SRIMANISH R G"
+      ],
+      "B2": [
+        "KANISHKA K", "KAVYASRI K", "SOFEYA BANU S", "YASINI V", "MOULIDARAN G",
+        "MUHIL VANNAN P", "NAVEEN V", "PRADEEP  D", "PRANARTHIKARAN  P"
+      ]
+    };
+
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbz62ccJrRf3_LC_8A6RwxxddJNWFZqS7dg5IMpLOrgIUbdk2AKpLykJr5V3YjesxN8ufQ/exec";
+
+    function updateNameDropdown() {
+      const section = document.getElementById('section-select').value;
+      const nameSelect = document.getElementById('name-select');
+      nameSelect.innerHTML = '<option value="">-- Select Name --</option>';
+
+      if (section && studentDatabase[section]) {
+        studentDatabase[section].forEach(name => {
+          const opt = document.createElement('option');
+          opt.value = name;
+          opt.textContent = name;
+          nameSelect.appendChild(opt);
+        });
+        nameSelect.disabled = false;
+      } else {
+        nameSelect.disabled = true;
+        nameSelect.innerHTML = '<option value="">-- Select Section First --</option>';
+      }
+    }
+
+    // Questions array specifically for Lesson 2
+    
+const questions = [
+  {
+    question: "A plane glass is placed over various coloured letters (violet, green, yellow and red). The letter which appears to be raised more is:",
+    options: ["Red", "Yellow", "Green", "Violet"],
+    answer: 3
+  },
+  {
+    question: "Two point white dots are 1 mm apart on black paper. They are viewed by an eye of pupil diameter 3 mm. The maximum distance at which these dots can be resolved is (λ = 500 nm):",
+    options: ["1 m", "5 m", "3 m", "6 m"],
+    answer: 1
+  },
+  {
+    question: "In Young's double-slit experiment, the slit separation is doubled. To maintain the same fringe spacing, the screen-to-slit distance D must be changed to:",
+    options: ["2D", "D/2", "√2 D", "D/√2"],
+    answer: 0
+  },
+  {
+    question: "Two coherent monochromatic light beams of intensities I and 4I are superposed. The maximum and minimum possible intensities are (IIT-JEE 1988):",
+    options: [
+      "5I and I",
+      "5I and 3I",
+      "9I and I",
+      "9I and 3I"
+    ],
+    answer: 2
+  },
+  {
+    question: "When light is incident on a soap film of thickness 5 × 10⁻⁵ cm, the wavelength of light reflected maximum in the visible region is 5320 Å. The refractive index of the film is:",
+    options: ["1.22", "1.33", "1.51", "1.83"],
+    answer: 1
+  },
+  {
+    question: "The first diffraction minimum due to a single slit of width 1.0 × 10⁻⁵ cm is at 30°. The wavelength of light used is:",
+    options: ["400 Å", "500 Å", "600 Å", "700 Å"],
+    answer: 1
+  },
+  {
+    question: "A ray of light strikes a glass plate at an angle of 60°. If the reflected and refracted rays are perpendicular to each other, the refractive index of glass is:",
+    options: ["√3", "3/2", "√(3/2)", "2"],
+    answer: 0
+  },
+  {
+    question: "One of the Young's double slits is covered with a glass plate. The position of the central maximum will:",
+    options: [
+      "Get shifted downwards",
+      "Get shifted upwards",
+      "Remain the same",
+      "Data insufficient to conclude"
+    ],
+    answer: 1
+  },
+  {
+    question: "Light transmitted by a Nicol prism is:",
+    options: [
+      "Partially polarised",
+      "Unpolarised",
+      "Plane polarised",
+      "Elliptically polarised"
+    ],
+    answer: 2
+  },
+  {
+    question: "The transverse nature of light is demonstrated by:",
+    options: [
+      "Interference",
+      "Diffraction",
+      "Scattering",
+      "Polarisation"
+    ],
+    answer: 3
+  }
+];
+
+
+    // Render questions
+    const listContainer = document.getElementById('questions-list');
+    questions.forEach((q, qIdx) => {
+      const card = document.createElement('div');
+      card.className = 'q-card';
+      let optionsHTML = '';
+      q.options.forEach((opt, optIdx) => {
+        optionsHTML += `
+          <label class="opt-container">
+            <input type="radio" name="q${qIdx}" value="${optIdx}" required> ${opt}
+          </label>
+        `;
+      });
+      card.innerHTML = `<p class="q-text"><strong>Q${qIdx + 1}.</strong> ${q.question}</p><div>${optionsHTML}</div>`;
+      listContainer.appendChild(card);
+    });
+
+    // Form submission
+    document.getElementById('quiz-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const selectedSection = document.getElementById('section-select').value;
+      const selectedName = document.getElementById('name-select').value;
+
+      let score = 0;
+      questions.forEach((q, idx) => {
+        const selected = document.querySelector(`input[name="q${idx}"]:checked`);
+        if (selected && parseInt(selected.value) === q.answer) {
+          score++;
+        }
+      });
+
+      const payload = {
+        section: selectedSection,
+        name: selectedName,
+        chapter: CHAPTER_NUMBER,
+        score: score
+      };
+
+      document.getElementById('quiz-form').classList.add('hidden');
+      document.getElementById('results-panel').classList.remove('hidden');
+      document.getElementById('score-text').innerText = `Score: ${score} / ${questions.length}`;
+
+      fetch(WEB_APP_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      }).catch(err => console.error("Error writing score:", err));
+    });
+  </script>
+</body>
+</html>

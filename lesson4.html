@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson 4: Electromagnetic Induction and Alternating Current - Online Test</title>
+  <link rel="stylesheet" href="css/stylequiz.css">
+</head>
+<body>
+
+  <div class="container">
+    <button type="button" onclick="window.location.href='./+2.html'" class="btn-back">← Back to Lessons</button>
+    
+    <header>
+      <h2>Lesson 4: Electromagnetic Induction and Alternating Current</h2>
+    </header>
+
+    <form id="quiz-form">
+      <div class="student-card">
+        <h3 style="margin-top: 0; color: #1e40af;">Student Information</h3>
+        <div class="input-group">
+          
+          <div class="input-field">
+            <label for="section-select">Select Section *</label>
+            <select id="section-select" required onchange="updateNameDropdown()">
+              <option value="">-- Choose Section --</option>
+              <option value="A1">XII - A1</option>
+              <option value="A2">XII - A2</option>
+              <option value="B1">XII - B1</option>
+              <option value="B2">XII - B2</option>
+            </select>
+          </div>
+
+          <div class="input-field">
+            <label for="name-select">Select Student Name *</label>
+            <select id="name-select" required disabled>
+              <option value="">-- Select Section First --</option>
+            </select>
+          </div>
+
+        </div>
+      </div>
+
+      <div id="questions-list"></div>
+
+      <button type="submit" id="submit-btn">Submit Test & Record Score</button>
+    </form>
+
+    <div id="results-panel" class="hidden">
+      <div class="result-box">
+        <h2 style="color: #047857;">Test Submitted Successfully!</h2>
+        <p id="score-text" style="font-size: 26px; font-weight: bold; margin: 15px 0;"></p>
+        <p>✅ Your latest score has been updated in your teacher's spreadsheet.</p>
+        <button type="button" onclick="window.location.href='./index.html'" style="width: auto; margin-top: 15px;">Return to Main Dashboard</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CHAPTER_NUMBER = 4; // Uniquely identifies Chapter 2 for Google Sheets
+
+    const studentDatabase = {
+      "A1": [
+        "ANUPRIYA  P", "BHOOMIKA  B", "BHOOMIKA S", "DAKSHITA   K", "JANANI  B",
+        "JEEVA SUDHIKSHA  K", "JEEVANAA  G  N", "KIRSHNITHA  S", "LATIKASRI R", "MALINI  V",
+        "ROHIDHASRI S KA", "SANJANA  B", "SANMATHI  M  R", "SASMITHA  M", "SUBA SHREE S",
+        "THIVYA SRI S", "ABDUL RAHMAN  S", "AROMAL  KRISHNAN  M", "ASHWIN  S", "DHAVAMANI  G",
+        "GOWTHAM G", "GOWTHAM N", "HARITH  P  V", "JAGADHEESWARAN  R  A", "KISHOR L",
+        "KISHORE V", "MITHUN P", "MOHAMED ABUBAKAR SITHIK  K", "MUKILAN  K", "NAGASABARI  A  S",
+        "NITIN S", "RITHISH S", "ROSHAN IRFAN  R", "SAILES P", "SAKTHIVELAVAN B",
+        "SANJAYRAAM  S", "SANTHOSHKUMAR  K", "SARATHI K", "VENUPRASATH K"
+      ],
+      "A2": [
+        "DEVADHARSHINI R", "DIVYA  E", "HARSINI V", "LOGAPRIYA  S", "MAHALAKSHMI  R",
+        "PRATEESHA S", "THANUJASHREE S", "YUVATHI V", "BHARANEEDHARAN M S", "CIBICHAKRAVARTHI  P",
+        "HARISH M", "HARISHANKAR R", "KHARISHRAJ V", "MITHUL VARSHAN D", "MOURISH G S",
+        "MUGESHKUMAR A", "NAVADEEPKUMAR S", "PRABANJAN S B", "PRATHOSH C", "PRIYADHARSAN S",
+        "RAGUVEER S", "RAVIBALAN  K", "SARAN M", "SARAVANAN P", "SAURAV M",
+        "SHAMSUDEEN J", "SIVAPRAKASH M", "VARUN KARTHICK  N", "VISHOK  Y"
+      ],
+      "B1": [
+        "AABHA  S", "HEMAYAALHINI  S", "KANISHKA  A", "KARSNA H", "LAKSHANA M",
+        "MABIVARSHNI S B", "MATHUSREE M", "NITHELLA SRE G A", "PAVITHRA R", "POORVIKA  K",
+        "RITHIKASHREE  M  A", "SHUBHA HARINI A M", "SRI SAHANA  R", "SUTHIKSHA  R", "TEJASWANI  S  L",
+        "VINUNI P", "VIVANDISHA P M", "YUVASRI M", "GOKUL S", "KAMALESH S",
+        "PRITHWIRAJ J", "RISHIKESAV V", "SRIMANISH R G"
+      ],
+      "B2": [
+        "KANISHKA K", "KAVYASRI K", "SOFEYA BANU S", "YASINI V", "MOULIDARAN G",
+        "MUHIL VANNAN P", "NAVEEN V", "PRADEEP  D", "PRANARTHIKARAN  P"
+      ]
+    };
+
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbz62ccJrRf3_LC_8A6RwxxddJNWFZqS7dg5IMpLOrgIUbdk2AKpLykJr5V3YjesxN8ufQ/exec";
+
+    function updateNameDropdown() {
+      const section = document.getElementById('section-select').value;
+      const nameSelect = document.getElementById('name-select');
+      nameSelect.innerHTML = '<option value="">-- Select Name --</option>';
+
+      if (section && studentDatabase[section]) {
+        studentDatabase[section].forEach(name => {
+          const opt = document.createElement('option');
+          opt.value = name;
+          opt.textContent = name;
+          nameSelect.appendChild(opt);
+        });
+        nameSelect.disabled = false;
+      } else {
+        nameSelect.disabled = true;
+        nameSelect.innerHTML = '<option value="">-- Select Section First --</option>';
+      }
+    }
+
+    // Questions array specifically for Lesson 2
+   
+const questions = [
+  {
+    question: "An electron moves along a straight-line path XY. A coil abcd is adjacent to its path. What will be the direction of current induced in the coil as the electron passes it? (NEET 2015)",
+    options: [
+      "The current will reverse its direction as the electron goes past the coil",
+      "No current will be induced",
+      "abcd",
+      "adcb"
+    ],
+    answer: 0
+  },
+  {
+    question: "A thin semicircular conducting ring PQR of radius r is falling with its plane vertical in a horizontal magnetic field B directed into the page. What is the potential difference developed across the ring when its speed is v?",
+    options: [
+      "Zero",
+      "Bvπr²/2, and P is at higher potential",
+      "πrBv, and R is at higher potential",
+      "2rBv, and R is at higher potential"
+    ],
+    answer: 3
+  },
+  {
+    question: "The flux linked with a coil at any instant t is given by ΦB = 10t² − 50t + 250. The induced emf at t = 3 s is",
+    options: [
+      "−190 V",
+      "−10 V",
+      "10 V",
+      "190 V"
+    ],
+    answer: 1
+  },
+  {
+    question: "When the current changes from +2 A to −2 A in 0.05 s, an emf of 8 V is induced in a coil. The coefficient of self-induction of the coil is",
+    options: [
+      "0.2 H",
+      "0.4 H",
+      "0.8 H",
+      "0.1 H"
+    ],
+    answer: 3
+  },
+  {
+    question: "The current i flowing in a coil varies with time as follows: it increases linearly from 0 to a maximum value during 0 to T/4, remains constant until T/2, decreases linearly to zero by 3T/4, and remains zero until T. Which description represents the induced emf?",
+    options: [
+      "Positive constant pulse from 0 to T/4; zero until T/2; negative constant pulse from T/2 to 3T/4; then zero",
+      "Two positive triangular pulses",
+      "Two negative triangular pulses",
+      "Positive rectangular pulse followed by a negative rectangular pulse"
+    ],
+    answer: 0
+  },
+  {
+    question: "A circular coil with a cross-sectional area of 4 cm² has 10 turns. It is placed at the centre of a long solenoid having 15 turns/cm and a cross-sectional area of 10 cm². The axis of the coil coincides with the axis of the solenoid. What is their mutual inductance?",
+    options: [
+      "7.54 μH",
+      "8.54 μH",
+      "9.54 μH",
+      "10.54 μH"
+    ],
+    answer: 0
+  },
+  {
+    question: "In a transformer, the number of turns in the primary and secondary are 410 and 1230 respectively. If the current in the primary is 6 A, then the current in the secondary coil is",
+    options: [
+      "2 A",
+      "18 A",
+      "12 A",
+      "1 A"
+    ],
+    answer: 0
+  },
+  {
+    question: "A step-down transformer reduces the supply voltage from 220 V to 11 V and increases the current from 6 A to 100 A. Its efficiency is",
+    options: [
+      "1.2",
+      "0.83",
+      "0.12",
+      "0.9"
+    ],
+    answer: 1
+  },
+  {
+    question: "In a series RLC circuit, R, L, C and an AC voltage source are connected in series. When L is removed, the phase difference between voltage and current is π/3. When C is removed instead, the phase difference is again π/3. The power factor of the original circuit is (NEET 2012)",
+    options: [
+      "1/2",
+      "1/√2",
+      "1",
+      "√3/2"
+    ],
+    answer: 2
+  },
+  {
+    question: "In a series RL circuit, the resistance and inductive reactance are equal. The phase difference between voltage and current is",
+    options: [
+      "π/4",
+      "π/2",
+      "π/6",
+      "Zero"
+    ],
+    answer: 0
+  },
+  {
+    question: "In a series resonant RLC circuit, the voltage across a 100 Ω resistor is 40 V. The resonant frequency is 250 rad/s. If the value of C is 4 μF, the voltage across L is",
+    options: [
+      "600 V",
+      "4000 V",
+      "400 V",
+      "1 V"
+    ],
+    answer: 2
+  },
+  {
+    question: "An inductor of 20 mH, a capacitor of 50 μF and a resistor of 40 Ω are connected in series across a source of emf V = 10 sin 340t. The power loss in the AC circuit is",
+    options: [
+      "0.76 W",
+      "0.89 W",
+      "0.46 W",
+      "0.67 W"
+    ],
+    answer: 2
+  },
+  {
+    question: "The instantaneous values of alternating current and voltage in a circuit are i = (1/√2) sin(100πt) A and v = (1/√2) sin(100πt + π/3) V. The average power consumed in the circuit is (IIT Main 2012)",
+    options: [
+      "1/4 W",
+      "√3/4 W",
+      "1/2 W",
+      "1/8 W"
+    ],
+    answer: 3
+  },
+  {
+    question: "In an oscillating LC circuit, the maximum charge on the capacitor is Q. The charge on the capacitor when the energy is stored equally between the electric and magnetic fields is",
+    options: [
+      "Q/2",
+      "Q/√3",
+      "Q/√2",
+      "Q"
+    ],
+    answer: 2
+  },
+  {
+    question: "An inductor of (20/π²) H is connected to a capacitor of capacitance C. The value of C required for maximum power at 50 Hz is",
+    options: [
+      "50 μF",
+      "0.5 μF",
+      "500 μF",
+      "5 μF"
+    ],
+    answer: 3
+  }
+];
+
+
+    // Render questions
+    const listContainer = document.getElementById('questions-list');
+    questions.forEach((q, qIdx) => {
+      const card = document.createElement('div');
+      card.className = 'q-card';
+      let optionsHTML = '';
+      q.options.forEach((opt, optIdx) => {
+        optionsHTML += `
+          <label class="opt-container">
+            <input type="radio" name="q${qIdx}" value="${optIdx}" required> ${opt}
+          </label>
+        `;
+      });
+      card.innerHTML = `<p class="q-text"><strong>Q${qIdx + 1}.</strong> ${q.question}</p><div>${optionsHTML}</div>`;
+      listContainer.appendChild(card);
+    });
+
+    // Form submission
+    document.getElementById('quiz-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const selectedSection = document.getElementById('section-select').value;
+      const selectedName = document.getElementById('name-select').value;
+
+      let score = 0;
+      questions.forEach((q, idx) => {
+        const selected = document.querySelector(`input[name="q${idx}"]:checked`);
+        if (selected && parseInt(selected.value) === q.answer) {
+          score++;
+        }
+      });
+
+      const payload = {
+        section: selectedSection,
+        name: selectedName,
+        chapter: CHAPTER_NUMBER,
+        score: score
+      };
+
+      document.getElementById('quiz-form').classList.add('hidden');
+      document.getElementById('results-panel').classList.remove('hidden');
+      document.getElementById('score-text').innerText = `Score: ${score} / ${questions.length}`;
+
+      fetch(WEB_APP_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      }).catch(err => console.error("Error writing score:", err));
+    });
+  </script>
+</body>
+</html>

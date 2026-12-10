@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson 3: Magnetism and Magnetic Effects of Electric Current - Online Test</title>
+  <link rel="stylesheet" href="css/stylequiz.css">
+</head>
+<body>
+
+  <div class="container">
+    <button type="button" onclick="window.location.href='./+2.html'" class="btn-back">← Back to Lessons</button>
+    
+    <header>
+      <h2>Lesson 3: Magnetism and Magnetic Effects of Electric Current</h2>
+    </header>
+
+    <form id="quiz-form">
+      <div class="student-card">
+        <h3 style="margin-top: 0; color: #1e40af;">Student Information</h3>
+        <div class="input-group">
+          
+          <div class="input-field">
+            <label for="section-select">Select Section *</label>
+            <select id="section-select" required onchange="updateNameDropdown()">
+              <option value="">-- Choose Section --</option>
+              <option value="A1">XII - A1</option>
+              <option value="A2">XII - A2</option>
+              <option value="B1">XII - B1</option>
+              <option value="B2">XII - B2</option>
+            </select>
+          </div>
+
+          <div class="input-field">
+            <label for="name-select">Select Student Name *</label>
+            <select id="name-select" required disabled>
+              <option value="">-- Select Section First --</option>
+            </select>
+          </div>
+
+        </div>
+      </div>
+
+      <div id="questions-list"></div>
+
+      <button type="submit" id="submit-btn">Submit Test & Record Score</button>
+    </form>
+
+    <div id="results-panel" class="hidden">
+      <div class="result-box">
+        <h2 style="color: #047857;">Test Submitted Successfully!</h2>
+        <p id="score-text" style="font-size: 26px; font-weight: bold; margin: 15px 0;"></p>
+        <p>✅ Your latest score has been updated in your teacher's spreadsheet.</p>
+        <button type="button" onclick="window.location.href='./index.html'" style="width: auto; margin-top: 15px;">Return to Main Dashboard</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CHAPTER_NUMBER = 3; // Uniquely identifies Chapter 2 for Google Sheets
+
+    const studentDatabase = {
+      "A1": [
+        "ANUPRIYA  P", "BHOOMIKA  B", "BHOOMIKA S", "DAKSHITA   K", "JANANI  B",
+        "JEEVA SUDHIKSHA  K", "JEEVANAA  G  N", "KIRSHNITHA  S", "LATIKASRI R", "MALINI  V",
+        "ROHIDHASRI S KA", "SANJANA  B", "SANMATHI  M  R", "SASMITHA  M", "SUBA SHREE S",
+        "THIVYA SRI S", "ABDUL RAHMAN  S", "AROMAL  KRISHNAN  M", "ASHWIN  S", "DHAVAMANI  G",
+        "GOWTHAM G", "GOWTHAM N", "HARITH  P  V", "JAGADHEESWARAN  R  A", "KISHOR L",
+        "KISHORE V", "MITHUN P", "MOHAMED ABUBAKAR SITHIK  K", "MUKILAN  K", "NAGASABARI  A  S",
+        "NITIN S", "RITHISH S", "ROSHAN IRFAN  R", "SAILES P", "SAKTHIVELAVAN B",
+        "SANJAYRAAM  S", "SANTHOSHKUMAR  K", "SARATHI K", "VENUPRASATH K"
+      ],
+      "A2": [
+        "DEVADHARSHINI R", "DIVYA  E", "HARSINI V", "LOGAPRIYA  S", "MAHALAKSHMI  R",
+        "PRATEESHA S", "THANUJASHREE S", "YUVATHI V", "BHARANEEDHARAN M S", "CIBICHAKRAVARTHI  P",
+        "HARISH M", "HARISHANKAR R", "KHARISHRAJ V", "MITHUL VARSHAN D", "MOURISH G S",
+        "MUGESHKUMAR A", "NAVADEEPKUMAR S", "PRABANJAN S B", "PRATHOSH C", "PRIYADHARSAN S",
+        "RAGUVEER S", "RAVIBALAN  K", "SARAN M", "SARAVANAN P", "SAURAV M",
+        "SHAMSUDEEN J", "SIVAPRAKASH M", "VARUN KARTHICK  N", "VISHOK  Y"
+      ],
+      "B1": [
+        "AABHA  S", "HEMAYAALHINI  S", "KANISHKA  A", "KARSNA H", "LAKSHANA M",
+        "MABIVARSHNI S B", "MATHUSREE M", "NITHELLA SRE G A", "PAVITHRA R", "POORVIKA  K",
+        "RITHIKASHREE  M  A", "SHUBHA HARINI A M", "SRI SAHANA  R", "SUTHIKSHA  R", "TEJASWANI  S  L",
+        "VINUNI P", "VIVANDISHA P M", "YUVASRI M", "GOKUL S", "KAMALESH S",
+        "PRITHWIRAJ J", "RISHIKESAV V", "SRIMANISH R G"
+      ],
+      "B2": [
+        "KANISHKA K", "KAVYASRI K", "SOFEYA BANU S", "YASINI V", "MOULIDARAN G",
+        "MUHIL VANNAN P", "NAVEEN V", "PRADEEP  D", "PRANARTHIKARAN  P"
+      ]
+    };
+
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbz62ccJrRf3_LC_8A6RwxxddJNWFZqS7dg5IMpLOrgIUbdk2AKpLykJr5V3YjesxN8ufQ/exec";
+
+    function updateNameDropdown() {
+      const section = document.getElementById('section-select').value;
+      const nameSelect = document.getElementById('name-select');
+      nameSelect.innerHTML = '<option value="">-- Select Name --</option>';
+
+      if (section && studentDatabase[section]) {
+        studentDatabase[section].forEach(name => {
+          const opt = document.createElement('option');
+          opt.value = name;
+          opt.textContent = name;
+          nameSelect.appendChild(opt);
+        });
+        nameSelect.disabled = false;
+      } else {
+        nameSelect.disabled = true;
+        nameSelect.innerHTML = '<option value="">-- Select Section First --</option>';
+      }
+    }
+
+    // Questions array specifically for Lesson 2
+    
+const questions = [
+  {
+    question: "The magnetic field at the centre O of the following current loop is. The loop consists of a semicircular arc of radius r connected to two straight horizontal sections carrying current I in the same direction.",
+    options: [
+      "(μ₀I/4r) ⊗",
+      "(μ₀I/4r) ⊙",
+      "(μ₀I/2r) ⊗",
+      "(μ₀I/2r) ⊙"
+    ],
+    answer: 0
+  },
+  {
+    question: "An electron moves in a straight line inside a charged parallel-plate capacitor of uniform surface charge density σ. The plates are kept under a constant magnetic field B. The time taken by the electron to cross the capacitor undeflected, if its length is l, is",
+    options: [
+      "ε₀elB/σ",
+      "ε₀lB/(σl)",
+      "ε₀lB/(eσ)",
+      "ε₀lB/σ"
+    ],
+    answer: 3
+  },
+  {
+    question: "A particle having mass m and charge q is accelerated through a potential difference V. Find the force experienced when it is placed in a perpendicular magnetic field B.",
+    options: [
+      "√(2q³BV/m)",
+      "√(q³B²V/2m)",
+      "√(2q³B²V/m)",
+      "√(2q³BV/m³)"
+    ],
+    answer: 2
+  },
+  {
+    question: "A circular coil of radius 5 cm and 50 turns carries a current of 3 ampere. The magnetic dipole moment of the coil is nearly",
+    options: [
+      "1.0 A m²",
+      "1.2 A m²",
+      "0.5 A m²",
+      "0.8 A m²"
+    ],
+    answer: 1
+  },
+  {
+    question: "A thin insulated wire forms a plane spiral of N = 100 tight turns carrying a current I = 8 mA. The radii of the inside and outside turns are a = 50 mm and b = 100 mm respectively. The magnetic induction at the centre of the spiral is",
+    options: [
+      "5 μT",
+      "7 μT",
+      "8 μT",
+      "10 μT"
+    ],
+    answer: 1
+  },
+  {
+    question: "Three wires of equal lengths are bent into loops: one circle, one semicircle and one square. They are placed in a uniform magnetic field and the same electric current is passed through them. Which loop configuration experiences the greatest torque?",
+    options: [
+      "Circle",
+      "Semicircle",
+      "Square",
+      "All of them"
+    ],
+    answer: 0
+  },
+  {
+    question: "Two identical coils, each with N turns and radius R, are placed coaxially at a distance R. If current I passes through both loops in the same direction, the magnetic field at the midpoint P, which is at a distance R/2 from the centre of each coil, is",
+    options: [
+      "8Nμ₀I/(√5 R)",
+      "8Nμ₀I/(5³ᐟ² R)",
+      "8Nμ₀I/(5R)",
+      "4Nμ₀I/(√5 R)"
+    ],
+    answer: 1
+  },
+  {
+    question: "A wire of length l carrying a current I along the Y direction is kept in a magnetic field B = (β/√3)(î + ĵ + k̂) T. The magnitude of the magnetic force acting on the wire is",
+    options: [
+      "√(2/3) βIl",
+      "√(1/3) βIl",
+      "√2 βIl",
+      "√(1/2) βIl"
+    ],
+    answer: 0
+  },
+  {
+    question: "A bar magnet of length l and magnetic moment pₘ is bent in the form of an arc subtending an angle of 60° at the centre. The new magnetic dipole moment will be (NEET 2013)",
+    options: [
+      "pₘ",
+      "(3/π)pₘ",
+      "(2/π)pₘ",
+      "(1/2)pₘ"
+    ],
+    answer: 1
+  },
+  {
+    question: "A non-conducting charged ring carrying a charge q, mass m and radius r is rotated about its axis with constant angular speed ω. The ratio of its magnetic moment to its angular momentum is",
+    options: [
+      "q/m",
+      "2q/m",
+      "q/(2m)",
+      "q/(4m)"
+    ],
+    answer: 2
+  },
+  {
+    question: "The B-H curve for a ferromagnetic material is shown in the figure. The material is placed inside a long solenoid containing 1000 turns/cm. The current that should be passed through the solenoid to demagnetize the ferromagnet completely is",
+    options: [
+      "1.00 mA",
+      "1.25 mA",
+      "1.50 mA",
+      "1.75 mA"
+    ],
+    answer: 2
+  },
+  {
+    question: "Two short bar magnets have magnetic moments 1.20 A m² and 1.00 A m² respectively. They are kept parallel to each other on a horizontal table, with their north poles pointing towards south. They have a common magnetic equator and are separated by 20.0 cm. The resultant horizontal magnetic induction at the midpoint O is (Horizontal component of Earth's magnetic induction = 3.6 × 10⁻⁵ Wb m⁻²) (NSEP 2000–2001)",
+    options: [
+      "3.60 × 10⁻⁵ Wb m⁻²",
+      "3.5 × 10⁻⁵ Wb m⁻²",
+      "2.56 × 10⁻⁴ Wb m⁻²",
+      "2.2 × 10⁻⁴ Wb m⁻²"
+    ],
+    answer: 2
+  },
+  {
+    question: "The vertical component of Earth's magnetic field at a place is equal to the horizontal component. What is the value of the angle of dip at this place?",
+    options: [
+      "30°",
+      "45°",
+      "60°",
+      "90°"
+    ],
+    answer: 1
+  },
+  {
+    question: "A flat dielectric disc of radius R carries an excess charge on its surface. The surface charge density is σ. The disc rotates about an axis perpendicular to its plane through the centre with angular velocity ω. Find the magnitude of the torque on the disc when it is placed in a uniform magnetic field B directed perpendicular to the axis of rotation.",
+    options: [
+      "(1/4)σωπBR",
+      "(1/2)σωπBR²",
+      "(1/4)σωπBR³",
+      "(1/4)σωπBR⁴"
+    ],
+    answer: 3
+  },
+  {
+    question: "The potential energy of a magnetic dipole whose dipole moment is pₘ = (−0.5î + 0.4ĵ) A m², kept in a uniform magnetic field B = 0.2î T, is",
+    options: [
+      "−0.1 J",
+      "−0.8 J",
+      "0.1 J",
+      "0.8 J"
+    ],
+    answer: 2
+  }
+];
+
+
+    // Render questions
+    const listContainer = document.getElementById('questions-list');
+    questions.forEach((q, qIdx) => {
+      const card = document.createElement('div');
+      card.className = 'q-card';
+      let optionsHTML = '';
+      q.options.forEach((opt, optIdx) => {
+        optionsHTML += `
+          <label class="opt-container">
+            <input type="radio" name="q${qIdx}" value="${optIdx}" required> ${opt}
+          </label>
+        `;
+      });
+      card.innerHTML = `<p class="q-text"><strong>Q${qIdx + 1}.</strong> ${q.question}</p><div>${optionsHTML}</div>`;
+      listContainer.appendChild(card);
+    });
+
+    // Form submission
+    document.getElementById('quiz-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const selectedSection = document.getElementById('section-select').value;
+      const selectedName = document.getElementById('name-select').value;
+
+      let score = 0;
+      questions.forEach((q, idx) => {
+        const selected = document.querySelector(`input[name="q${idx}"]:checked`);
+        if (selected && parseInt(selected.value) === q.answer) {
+          score++;
+        }
+      });
+
+      const payload = {
+        section: selectedSection,
+        name: selectedName,
+        chapter: CHAPTER_NUMBER,
+        score: score
+      };
+
+      document.getElementById('quiz-form').classList.add('hidden');
+      document.getElementById('results-panel').classList.remove('hidden');
+      document.getElementById('score-text').innerText = `Score: ${score} / ${questions.length}`;
+
+      fetch(WEB_APP_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      }).catch(err => console.error("Error writing score:", err));
+    });
+  </script>
+</body>
+</html>

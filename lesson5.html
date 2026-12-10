@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson 5: Electromagnetic Waves - Online Test</title>
+  <link rel="stylesheet" href="css/stylequiz.css">
+</head>
+<body>
+
+  <div class="container">
+    <button type="button" onclick="window.location.href='./+2.html'" class="btn-back">← Back to Lessons</button>
+    
+    <header>
+      <h2>Lesson 5: Electromagnetic Waves</h2>
+    </header>
+
+    <form id="quiz-form">
+      <div class="student-card">
+        <h3 style="margin-top: 0; color: #1e40af;">Student Information</h3>
+        <div class="input-group">
+          
+          <div class="input-field">
+            <label for="section-select">Select Section *</label>
+            <select id="section-select" required onchange="updateNameDropdown()">
+              <option value="">-- Choose Section --</option>
+              <option value="A1">XII - A1</option>
+              <option value="A2">XII - A2</option>
+              <option value="B1">XII - B1</option>
+              <option value="B2">XII - B2</option>
+            </select>
+          </div>
+
+          <div class="input-field">
+            <label for="name-select">Select Student Name *</label>
+            <select id="name-select" required disabled>
+              <option value="">-- Select Section First --</option>
+            </select>
+          </div>
+
+        </div>
+      </div>
+
+      <div id="questions-list"></div>
+
+      <button type="submit" id="submit-btn">Submit Test & Record Score</button>
+    </form>
+
+    <div id="results-panel" class="hidden">
+      <div class="result-box">
+        <h2 style="color: #047857;">Test Submitted Successfully!</h2>
+        <p id="score-text" style="font-size: 26px; font-weight: bold; margin: 15px 0;"></p>
+        <p>✅ Your latest score has been updated in your teacher's spreadsheet.</p>
+        <button type="button" onclick="window.location.href='./index.html'" style="width: auto; margin-top: 15px;">Return to Main Dashboard</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CHAPTER_NUMBER = 5; // Uniquely identifies Chapter 2 for Google Sheets
+
+    const studentDatabase = {
+      "A1": [
+        "ANUPRIYA  P", "BHOOMIKA  B", "BHOOMIKA S", "DAKSHITA   K", "JANANI  B",
+        "JEEVA SUDHIKSHA  K", "JEEVANAA  G  N", "KIRSHNITHA  S", "LATIKASRI R", "MALINI  V",
+        "ROHIDHASRI S KA", "SANJANA  B", "SANMATHI  M  R", "SASMITHA  M", "SUBA SHREE S",
+        "THIVYA SRI S", "ABDUL RAHMAN  S", "AROMAL  KRISHNAN  M", "ASHWIN  S", "DHAVAMANI  G",
+        "GOWTHAM G", "GOWTHAM N", "HARITH  P  V", "JAGADHEESWARAN  R  A", "KISHOR L",
+        "KISHORE V", "MITHUN P", "MOHAMED ABUBAKAR SITHIK  K", "MUKILAN  K", "NAGASABARI  A  S",
+        "NITIN S", "RITHISH S", "ROSHAN IRFAN  R", "SAILES P", "SAKTHIVELAVAN B",
+        "SANJAYRAAM  S", "SANTHOSHKUMAR  K", "SARATHI K", "VENUPRASATH K"
+      ],
+      "A2": [
+        "DEVADHARSHINI R", "DIVYA  E", "HARSINI V", "LOGAPRIYA  S", "MAHALAKSHMI  R",
+        "PRATEESHA S", "THANUJASHREE S", "YUVATHI V", "BHARANEEDHARAN M S", "CIBICHAKRAVARTHI  P",
+        "HARISH M", "HARISHANKAR R", "KHARISHRAJ V", "MITHUL VARSHAN D", "MOURISH G S",
+        "MUGESHKUMAR A", "NAVADEEPKUMAR S", "PRABANJAN S B", "PRATHOSH C", "PRIYADHARSAN S",
+        "RAGUVEER S", "RAVIBALAN  K", "SARAN M", "SARAVANAN P", "SAURAV M",
+        "SHAMSUDEEN J", "SIVAPRAKASH M", "VARUN KARTHICK  N", "VISHOK  Y"
+      ],
+      "B1": [
+        "AABHA  S", "HEMAYAALHINI  S", "KANISHKA  A", "KARSNA H", "LAKSHANA M",
+        "MABIVARSHNI S B", "MATHUSREE M", "NITHELLA SRE G A", "PAVITHRA R", "POORVIKA  K",
+        "RITHIKASHREE  M  A", "SHUBHA HARINI A M", "SRI SAHANA  R", "SUTHIKSHA  R", "TEJASWANI  S  L",
+        "VINUNI P", "VIVANDISHA P M", "YUVASRI M", "GOKUL S", "KAMALESH S",
+        "PRITHWIRAJ J", "RISHIKESAV V", "SRIMANISH R G"
+      ],
+      "B2": [
+        "KANISHKA K", "KAVYASRI K", "SOFEYA BANU S", "YASINI V", "MOULIDARAN G",
+        "MUHIL VANNAN P", "NAVEEN V", "PRADEEP  D", "PRANARTHIKARAN  P"
+      ]
+    };
+
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbz62ccJrRf3_LC_8A6RwxxddJNWFZqS7dg5IMpLOrgIUbdk2AKpLykJr5V3YjesxN8ufQ/exec";
+
+    function updateNameDropdown() {
+      const section = document.getElementById('section-select').value;
+      const nameSelect = document.getElementById('name-select');
+      nameSelect.innerHTML = '<option value="">-- Select Name --</option>';
+
+      if (section && studentDatabase[section]) {
+        studentDatabase[section].forEach(name => {
+          const opt = document.createElement('option');
+          opt.value = name;
+          opt.textContent = name;
+          nameSelect.appendChild(opt);
+        });
+        nameSelect.disabled = false;
+      } else {
+        nameSelect.disabled = true;
+        nameSelect.innerHTML = '<option value="">-- Select Section First --</option>';
+      }
+    }
+
+    // Questions array specifically for Lesson 2
+    const questions = [
+  {
+    question: "The dimension of 1/(μ₀ε₀) is",
+    options: [
+      "[L T⁻¹]",
+      "[L² T⁻²]",
+      "[L⁻¹ T]",
+      "[L⁻² T²]"
+    ],
+    answer: 1
+  },
+  {
+    question: "If the amplitude of the magnetic field is 3 × 10⁻⁶ T, then the amplitude of the electric field for an electromagnetic wave is",
+    options: [
+      "100 V m⁻¹",
+      "300 V m⁻¹",
+      "600 V m⁻¹",
+      "900 V m⁻¹"
+    ],
+    answer: 3
+  },
+  {
+    question: "Which of the following electromagnetic radiations is used for viewing objects through fog?",
+    options: [
+      "Microwave",
+      "Gamma rays",
+      "X-rays",
+      "Infrared"
+    ],
+    answer: 3
+  },
+  {
+    question: "Which of the following is false for electromagnetic waves?",
+    options: [
+      "Transverse",
+      "Non-mechanical waves",
+      "Longitudinal",
+      "Produced by accelerating charges"
+    ],
+    answer: 2
+  },
+  {
+    question: "Consider an oscillator which has a charged particle oscillating about its mean position with a frequency of 300 MHz. The wavelength of electromagnetic waves produced by this oscillator is",
+    options: [
+      "1 m",
+      "10 m",
+      "100 m",
+      "1000 m"
+    ],
+    answer: 0
+  },
+  {
+    question: "The electric and magnetic fields associated with an electromagnetic wave propagating along the negative X-axis can be represented by",
+    options: [
+      "E = E₀î and B = B₀k̂",
+      "E = E₀k̂ and B = B₀ĵ",
+      "E = E₀î and B = B₀ĵ",
+      "E = E₀ĵ and B = B₀î"
+    ],
+    answer: 1
+  },
+  {
+    question: "In an electromagnetic wave travelling in free space, the RMS value of the electric field is 3 V m⁻¹. The peak value of the magnetic field is",
+    options: [
+      "1.414 × 10⁻⁸ T",
+      "1.0 × 10⁻⁸ T",
+      "2.828 × 10⁻⁸ T",
+      "2.0 × 10⁻⁸ T"
+    ],
+    answer: 0
+  },
+  {
+    question: "An electromagnetic wave is propagating in a medium with velocity v = vî. The instantaneous oscillating electric field is along the +y-axis. The direction of the oscillating magnetic field will be along",
+    options: [
+      "−y direction",
+      "−x direction",
+      "+z direction",
+      "−z direction"
+    ],
+    answer: 2
+  },
+  {
+    question: "If the magnetic monopole exists, which of Maxwell's equations must be modified?",
+    options: [
+      "∮ E · dA = Q enclosed / ε₀",
+      "∮ B · dA = 0",
+      "∮ B · dl = μ₀ic + μ₀ε₀ d/dt ∮ E · dA",
+      "∮ E · dl = −dΦB/dt"
+    ],
+    answer: 1
+  },
+  {
+    question: "Fraunhofer lines are an example of ______ spectrum.",
+    options: [
+      "Line emission",
+      "Line absorption",
+      "Band emission",
+      "Band absorption"
+    ],
+    answer: 1
+  },
+  {
+    question: "Which of the following is an electromagnetic wave?",
+    options: [
+      "Alpha rays",
+      "Beta rays",
+      "Gamma rays",
+      "All of them"
+    ],
+    answer: 2
+  },
+  {
+    question: "Which one of the following is used to produce a propagating electromagnetic wave?",
+    options: [
+      "An accelerating charge",
+      "A charge moving with constant velocity",
+      "A stationary charge",
+      "An uncharged particle"
+    ],
+    answer: 0
+  },
+  {
+    question: "If E = E₀ sin[10⁶x − ωt] is the electric field of a plane electromagnetic wave, the value of ω is",
+    options: [
+      "0.3 × 10⁻¹⁴ rad s⁻¹",
+      "3 × 10⁻¹⁴ rad s⁻¹",
+      "0.3 × 10¹⁴ rad s⁻¹",
+      "3 × 10¹⁴ rad s⁻¹"
+    ],
+    answer: 3
+  },
+  {
+    question: "Which of the following is NOT true for electromagnetic waves?",
+    options: [
+      "It transports energy",
+      "It transports momentum",
+      "It transports angular momentum",
+      "In vacuum, it travels with different speeds depending on their frequency"
+    ],
+    answer: 3
+  },
+  {
+    question: "The electric and magnetic fields of an electromagnetic wave are",
+    options: [
+      "In phase and perpendicular to each other",
+      "Out of phase and not perpendicular to each other",
+      "In phase and not perpendicular to each other",
+      "Out of phase and perpendicular to each other"
+    ],
+    answer: 0
+  }
+];
+
+    // Render questions
+    const listContainer = document.getElementById('questions-list');
+    questions.forEach((q, qIdx) => {
+      const card = document.createElement('div');
+      card.className = 'q-card';
+      let optionsHTML = '';
+      q.options.forEach((opt, optIdx) => {
+        optionsHTML += `
+          <label class="opt-container">
+            <input type="radio" name="q${qIdx}" value="${optIdx}" required> ${opt}
+          </label>
+        `;
+      });
+      card.innerHTML = `<p class="q-text"><strong>Q${qIdx + 1}.</strong> ${q.question}</p><div>${optionsHTML}</div>`;
+      listContainer.appendChild(card);
+    });
+
+    // Form submission
+    document.getElementById('quiz-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const selectedSection = document.getElementById('section-select').value;
+      const selectedName = document.getElementById('name-select').value;
+
+      let score = 0;
+      questions.forEach((q, idx) => {
+        const selected = document.querySelector(`input[name="q${idx}"]:checked`);
+        if (selected && parseInt(selected.value) === q.answer) {
+          score++;
+        }
+      });
+
+      const payload = {
+        section: selectedSection,
+        name: selectedName,
+        chapter: CHAPTER_NUMBER,
+        score: score
+      };
+
+      document.getElementById('quiz-form').classList.add('hidden');
+      document.getElementById('results-panel').classList.remove('hidden');
+      document.getElementById('score-text').innerText = `Score: ${score} / ${questions.length}`;
+
+      fetch(WEB_APP_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      }).catch(err => console.error("Error writing score:", err));
+    });
+  </script>
+</body>
+</html>

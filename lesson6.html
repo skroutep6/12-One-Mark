@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson 6: Ray Optics - Online Test</title>
+  <link rel="stylesheet" href="css/stylequiz.css">
+</head>
+<body>
+
+  <div class="container">
+    <button type="button" onclick="window.location.href='./+2.html'" class="btn-back">← Back to Lessons</button>
+    
+    <header>
+      <h2>Lesson 6: Ray Optics</h2>
+    </header>
+
+    <form id="quiz-form">
+      <div class="student-card">
+        <h3 style="margin-top: 0; color: #1e40af;">Student Information</h3>
+        <div class="input-group">
+          
+          <div class="input-field">
+            <label for="section-select">Select Section *</label>
+            <select id="section-select" required onchange="updateNameDropdown()">
+              <option value="">-- Choose Section --</option>
+              <option value="A1">XII - A1</option>
+              <option value="A2">XII - A2</option>
+              <option value="B1">XII - B1</option>
+              <option value="B2">XII - B2</option>
+            </select>
+          </div>
+
+          <div class="input-field">
+            <label for="name-select">Select Student Name *</label>
+            <select id="name-select" required disabled>
+              <option value="">-- Select Section First --</option>
+            </select>
+          </div>
+
+        </div>
+      </div>
+
+      <div id="questions-list"></div>
+
+      <button type="submit" id="submit-btn">Submit Test & Record Score</button>
+    </form>
+
+    <div id="results-panel" class="hidden">
+      <div class="result-box">
+        <h2 style="color: #047857;">Test Submitted Successfully!</h2>
+        <p id="score-text" style="font-size: 26px; font-weight: bold; margin: 15px 0;"></p>
+        <p>✅ Your latest score has been updated in your teacher's spreadsheet.</p>
+        <button type="button" onclick="window.location.href='./index.html'" style="width: auto; margin-top: 15px;">Return to Main Dashboard</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CHAPTER_NUMBER = 6; // Uniquely identifies Chapter 2 for Google Sheets
+
+    const studentDatabase = {
+      "A1": [
+        "ANUPRIYA  P", "BHOOMIKA  B", "BHOOMIKA S", "DAKSHITA   K", "JANANI  B",
+        "JEEVA SUDHIKSHA  K", "JEEVANAA  G  N", "KIRSHNITHA  S", "LATIKASRI R", "MALINI  V",
+        "ROHIDHASRI S KA", "SANJANA  B", "SANMATHI  M  R", "SASMITHA  M", "SUBA SHREE S",
+        "THIVYA SRI S", "ABDUL RAHMAN  S", "AROMAL  KRISHNAN  M", "ASHWIN  S", "DHAVAMANI  G",
+        "GOWTHAM G", "GOWTHAM N", "HARITH  P  V", "JAGADHEESWARAN  R  A", "KISHOR L",
+        "KISHORE V", "MITHUN P", "MOHAMED ABUBAKAR SITHIK  K", "MUKILAN  K", "NAGASABARI  A  S",
+        "NITIN S", "RITHISH S", "ROSHAN IRFAN  R", "SAILES P", "SAKTHIVELAVAN B",
+        "SANJAYRAAM  S", "SANTHOSHKUMAR  K", "SARATHI K", "VENUPRASATH K"
+      ],
+      "A2": [
+        "DEVADHARSHINI R", "DIVYA  E", "HARSINI V", "LOGAPRIYA  S", "MAHALAKSHMI  R",
+        "PRATEESHA S", "THANUJASHREE S", "YUVATHI V", "BHARANEEDHARAN M S", "CIBICHAKRAVARTHI  P",
+        "HARISH M", "HARISHANKAR R", "KHARISHRAJ V", "MITHUL VARSHAN D", "MOURISH G S",
+        "MUGESHKUMAR A", "NAVADEEPKUMAR S", "PRABANJAN S B", "PRATHOSH C", "PRIYADHARSAN S",
+        "RAGUVEER S", "RAVIBALAN  K", "SARAN M", "SARAVANAN P", "SAURAV M",
+        "SHAMSUDEEN J", "SIVAPRAKASH M", "VARUN KARTHICK  N", "VISHOK  Y"
+      ],
+      "B1": [
+        "AABHA  S", "HEMAYAALHINI  S", "KANISHKA  A", "KARSNA H", "LAKSHANA M",
+        "MABIVARSHNI S B", "MATHUSREE M", "NITHELLA SRE G A", "PAVITHRA R", "POORVIKA  K",
+        "RITHIKASHREE  M  A", "SHUBHA HARINI A M", "SRI SAHANA  R", "SUTHIKSHA  R", "TEJASWANI  S  L",
+        "VINUNI P", "VIVANDISHA P M", "YUVASRI M", "GOKUL S", "KAMALESH S",
+        "PRITHWIRAJ J", "RISHIKESAV V", "SRIMANISH R G"
+      ],
+      "B2": [
+        "KANISHKA K", "KAVYASRI K", "SOFEYA BANU S", "YASINI V", "MOULIDARAN G",
+        "MUHIL VANNAN P", "NAVEEN V", "PRADEEP  D", "PRANARTHIKARAN  P"
+      ]
+    };
+
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbz62ccJrRf3_LC_8A6RwxxddJNWFZqS7dg5IMpLOrgIUbdk2AKpLykJr5V3YjesxN8ufQ/exec";
+
+    function updateNameDropdown() {
+      const section = document.getElementById('section-select').value;
+      const nameSelect = document.getElementById('name-select');
+      nameSelect.innerHTML = '<option value="">-- Select Name --</option>';
+
+      if (section && studentDatabase[section]) {
+        studentDatabase[section].forEach(name => {
+          const opt = document.createElement('option');
+          opt.value = name;
+          opt.textContent = name;
+          nameSelect.appendChild(opt);
+        });
+        nameSelect.disabled = false;
+      } else {
+        nameSelect.disabled = true;
+        nameSelect.innerHTML = '<option value="">-- Select Section First --</option>';
+      }
+    }
+
+    // Questions array specifically for Lesson 2
+   
+const questions = [
+  {
+    question: "The speed of light in an isotropic medium depends on:",
+    options: [
+      "Its intensity",
+      "Its wavelength",
+      "The nature of propagation",
+      "The motion of the source with respect to the medium"
+    ],
+    answer: 1
+  },
+  {
+    question: "A rod of length 10 cm lies along the principal axis of a concave mirror of focal length 10 cm. Its nearer end is 20 cm from the mirror. The length of the image is (AIPMT Main 2012):",
+    options: [
+      "2.5 cm",
+      "5 cm",
+      "10 cm",
+      "15 cm"
+    ],
+    answer: 1
+  },
+  {
+    question: "An object is placed in front of a convex mirror of focal length f. The maximum and minimum object distances for which a real and magnified image is formed are (JEE Main 2009):",
+    options: [
+      "2f and c",
+      "c and infinity",
+      "f and O",
+      "None of these"
+    ],
+    answer: 3
+  },
+  {
+    question: "For light incident from air on a slab of refractive index 2, the maximum possible angle of refraction is:",
+    options: [
+      "30°",
+      "45°",
+      "60°",
+      "90°"
+    ],
+    answer: 0
+  },
+  {
+    question: "If the velocity and wavelength of light in air are Va and λa, and those in water are Vw and λw, the refractive index of water is:",
+    options: [
+      "Vw / Va",
+      "Va / Vw",
+      "λw / λa",
+      "(Va × λa) / (Vw × λw)"
+    ],
+    answer: 1
+  },
+  {
+    question: "Stars twinkle due to:",
+    options: [
+      "Reflection",
+      "Total internal reflection",
+      "Refraction",
+      "Polarisation"
+    ],
+    answer: 2
+  },
+  {
+    question: "When a biconvex glass lens of refractive index 1.47 is dipped in a liquid, it acts as a plane sheet of glass. The refractive index of the liquid must be:",
+    options: [
+      "Less than one",
+      "Less than that of glass",
+      "Greater than that of glass",
+      "Equal to that of glass"
+    ],
+    answer: 3
+  },
+  {
+    question: "The radius of curvature of the curved surface of a thin plano-convex lens is 10 cm and its refractive index is 1.5. If the plane surface is silvered, the focal length is:",
+    options: [
+      "5 cm",
+      "10 cm",
+      "15 cm",
+      "20 cm"
+    ],
+    answer: 1
+  },
+  {
+    question: "An air bubble in a glass slab of refractive index 1.5 is 5 cm deep when viewed from one surface and 3 cm deep when viewed from the opposite face. The thickness of the slab is:",
+    options: [
+      "8 cm",
+      "10 cm",
+      "12 cm",
+      "16 cm"
+    ],
+    answer: 2
+  },
+  {
+    question: "A ray of light travelling in a transparent medium of refractive index n falls on a surface separating the medium from air at an angle of incidence of 45°. For which value of n can total internal reflection occur?",
+    options: [
+      "n = 1.25",
+      "n = 1.33",
+      "n = 1.4",
+      "n = 1.5"
+    ],
+    answer: 3
+  }
+];
+
+    // Render questions
+    const listContainer = document.getElementById('questions-list');
+    questions.forEach((q, qIdx) => {
+      const card = document.createElement('div');
+      card.className = 'q-card';
+      let optionsHTML = '';
+      q.options.forEach((opt, optIdx) => {
+        optionsHTML += `
+          <label class="opt-container">
+            <input type="radio" name="q${qIdx}" value="${optIdx}" required> ${opt}
+          </label>
+        `;
+      });
+      card.innerHTML = `<p class="q-text"><strong>Q${qIdx + 1}.</strong> ${q.question}</p><div>${optionsHTML}</div>`;
+      listContainer.appendChild(card);
+    });
+
+    // Form submission
+    document.getElementById('quiz-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const selectedSection = document.getElementById('section-select').value;
+      const selectedName = document.getElementById('name-select').value;
+
+      let score = 0;
+      questions.forEach((q, idx) => {
+        const selected = document.querySelector(`input[name="q${idx}"]:checked`);
+        if (selected && parseInt(selected.value) === q.answer) {
+          score++;
+        }
+      });
+
+      const payload = {
+        section: selectedSection,
+        name: selectedName,
+        chapter: CHAPTER_NUMBER,
+        score: score
+      };
+
+      document.getElementById('quiz-form').classList.add('hidden');
+      document.getElementById('results-panel').classList.remove('hidden');
+      document.getElementById('score-text').innerText = `Score: ${score} / ${questions.length}`;
+
+      fetch(WEB_APP_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      }).catch(err => console.error("Error writing score:", err));
+    });
+  </script>
+</body>
+</html>

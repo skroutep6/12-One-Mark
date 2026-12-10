@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson 8: Dual Nature of Radiation and Matter - Online Test</title>
+  <link rel="stylesheet" href="css/stylequiz.css">
+</head>
+<body>
+
+  <div class="container">
+    <button type="button" onclick="window.location.href='./+2.html'" class="btn-back">← Back to Lessons</button>
+    
+    <header>
+      <h2>Lesson 8: Dual Nature of Radiation and Matter</h2>
+    </header>
+
+    <form id="quiz-form">
+      <div class="student-card">
+        <h3 style="margin-top: 0; color: #1e40af;">Student Information</h3>
+        <div class="input-group">
+          
+          <div class="input-field">
+            <label for="section-select">Select Section *</label>
+            <select id="section-select" required onchange="updateNameDropdown()">
+              <option value="">-- Choose Section --</option>
+              <option value="A1">XII - A1</option>
+              <option value="A2">XII - A2</option>
+              <option value="B1">XII - B1</option>
+              <option value="B2">XII - B2</option>
+            </select>
+          </div>
+
+          <div class="input-field">
+            <label for="name-select">Select Student Name *</label>
+            <select id="name-select" required disabled>
+              <option value="">-- Select Section First --</option>
+            </select>
+          </div>
+
+        </div>
+      </div>
+
+      <div id="questions-list"></div>
+
+      <button type="submit" id="submit-btn">Submit Test & Record Score</button>
+    </form>
+
+    <div id="results-panel" class="hidden">
+      <div class="result-box">
+        <h2 style="color: #047857;">Test Submitted Successfully!</h2>
+        <p id="score-text" style="font-size: 26px; font-weight: bold; margin: 15px 0;"></p>
+        <p>✅ Your latest score has been updated in your teacher's spreadsheet.</p>
+        <button type="button" onclick="window.location.href='./index.html'" style="width: auto; margin-top: 15px;">Return to Main Dashboard</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CHAPTER_NUMBER = 8; // Uniquely identifies Chapter 2 for Google Sheets
+
+    const studentDatabase = {
+      "A1": [
+        "ANUPRIYA  P", "BHOOMIKA  B", "BHOOMIKA S", "DAKSHITA   K", "JANANI  B",
+        "JEEVA SUDHIKSHA  K", "JEEVANAA  G  N", "KIRSHNITHA  S", "LATIKASRI R", "MALINI  V",
+        "ROHIDHASRI S KA", "SANJANA  B", "SANMATHI  M  R", "SASMITHA  M", "SUBA SHREE S",
+        "THIVYA SRI S", "ABDUL RAHMAN  S", "AROMAL  KRISHNAN  M", "ASHWIN  S", "DHAVAMANI  G",
+        "GOWTHAM G", "GOWTHAM N", "HARITH  P  V", "JAGADHEESWARAN  R  A", "KISHOR L",
+        "KISHORE V", "MITHUN P", "MOHAMED ABUBAKAR SITHIK  K", "MUKILAN  K", "NAGASABARI  A  S",
+        "NITIN S", "RITHISH S", "ROSHAN IRFAN  R", "SAILES P", "SAKTHIVELAVAN B",
+        "SANJAYRAAM  S", "SANTHOSHKUMAR  K", "SARATHI K", "VENUPRASATH K"
+      ],
+      "A2": [
+        "DEVADHARSHINI R", "DIVYA  E", "HARSINI V", "LOGAPRIYA  S", "MAHALAKSHMI  R",
+        "PRATEESHA S", "THANUJASHREE S", "YUVATHI V", "BHARANEEDHARAN M S", "CIBICHAKRAVARTHI  P",
+        "HARISH M", "HARISHANKAR R", "KHARISHRAJ V", "MITHUL VARSHAN D", "MOURISH G S",
+        "MUGESHKUMAR A", "NAVADEEPKUMAR S", "PRABANJAN S B", "PRATHOSH C", "PRIYADHARSAN S",
+        "RAGUVEER S", "RAVIBALAN  K", "SARAN M", "SARAVANAN P", "SAURAV M",
+        "SHAMSUDEEN J", "SIVAPRAKASH M", "VARUN KARTHICK  N", "VISHOK  Y"
+      ],
+      "B1": [
+        "AABHA  S", "HEMAYAALHINI  S", "KANISHKA  A", "KARSNA H", "LAKSHANA M",
+        "MABIVARSHNI S B", "MATHUSREE M", "NITHELLA SRE G A", "PAVITHRA R", "POORVIKA  K",
+        "RITHIKASHREE  M  A", "SHUBHA HARINI A M", "SRI SAHANA  R", "SUTHIKSHA  R", "TEJASWANI  S  L",
+        "VINUNI P", "VIVANDISHA P M", "YUVASRI M", "GOKUL S", "KAMALESH S",
+        "PRITHWIRAJ J", "RISHIKESAV V", "SRIMANISH R G"
+      ],
+      "B2": [
+        "KANISHKA K", "KAVYASRI K", "SOFEYA BANU S", "YASINI V", "MOULIDARAN G",
+        "MUHIL VANNAN P", "NAVEEN V", "PRADEEP  D", "PRANARTHIKARAN  P"
+      ]
+    };
+
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbz62ccJrRf3_LC_8A6RwxxddJNWFZqS7dg5IMpLOrgIUbdk2AKpLykJr5V3YjesxN8ufQ/exec";
+
+    function updateNameDropdown() {
+      const section = document.getElementById('section-select').value;
+      const nameSelect = document.getElementById('name-select');
+      nameSelect.innerHTML = '<option value="">-- Select Name --</option>';
+
+      if (section && studentDatabase[section]) {
+        studentDatabase[section].forEach(name => {
+          const opt = document.createElement('option');
+          opt.value = name;
+          opt.textContent = name;
+          nameSelect.appendChild(opt);
+        });
+        nameSelect.disabled = false;
+      } else {
+        nameSelect.disabled = true;
+        nameSelect.innerHTML = '<option value="">-- Select Section First --</option>';
+      }
+    }
+
+    // Questions array specifically for Lesson 2
+    
+const questions = [
+  {
+    question: "The wavelength λe of an electron and λp of a photon of the same energy E are related by (NEET 2013):",
+    options: [
+      "λp ∝ λe",
+      "λp ∝ √λe",
+      "λp ∝ 1/√λe",
+      "λp ∝ λe²"
+    ],
+    answer: 3
+  },
+  {
+    question: "In an electron microscope, electrons are accelerated by a voltage of 14 kV. If the voltage is changed to 224 kV, the de Broglie wavelength will:",
+    options: [
+      "Increase by 2 times",
+      "Decrease by 2 times",
+      "Decrease by 4 times",
+      "Increase by 4 times"
+    ],
+    answer: 2
+  },
+  {
+    question: "A particle of mass 3 × 10⁻⁶ g has the same wavelength as an electron moving with velocity 6 × 10⁶ m/s. The velocity of the particle is:",
+    options: [
+      "1.82 × 10⁻¹⁸ m/s",
+      "9 × 10⁻² m/s",
+      "3 × 10⁻³¹ m/s",
+      "1.82 × 10⁻¹⁵ m/s"
+    ],
+    answer: 1
+  },
+  {
+    question: "When a metallic surface is illuminated with radiation of wavelength λ, the stopping potential is V. If the same surface is illuminated with radiation of wavelength 2λ, the stopping potential is V/4. The threshold wavelength is (NEET 2016):",
+    options: [
+      "4λ",
+      "5λ",
+      "(5/2)λ",
+      "3λ"
+    ],
+    answer: 1
+  },
+  {
+    question: "Light of wavelength 330 nm is incident on a metal with work function 3.55 eV. The wavelength of the wave associated with the emitted electron is:",
+    options: [
+      "< 2.75 × 10⁻⁹ m",
+      "≥ 2.75 × 10⁻⁹ m",
+      "≤ 2.75 × 10⁻¹² m",
+      "< 2.5 × 10⁻¹⁰ m"
+    ],
+    answer: 1
+  },
+  {
+    question: "A photoelectric surface is illuminated successively by monochromatic light of wavelengths λ and λ/2. If the maximum kinetic energy in the second case is 3 times that in the first case, the work function is (NEET 2015):",
+    options: [
+      "hc/λ",
+      "2hc/λ",
+      "hc/(3λ)",
+      "hc/(2λ)"
+    ],
+    answer: 0
+  },
+  {
+    question: "In photoelectric emission, radiation of frequency 4 times the threshold frequency is incident on a metal. The maximum velocity of the emitted electron is:",
+    options: [
+      "√(hν₀/m)",
+      "√(6hν₀/m)",
+      "2√(hν₀/m)",
+      "√(hν₀/2m)"
+    ],
+    answer: 1
+  },
+  {
+    question: "Two radiations with photon energies 0.9 eV and 3.3 eV respectively fall on a metallic surface. If the work function is 0.6 eV, the ratio of maximum speeds of emitted electrons is:",
+    options: [
+      "1:4",
+      "1:3",
+      "1:1",
+      "1:9"
+    ],
+    answer: 1
+  },
+  {
+    question: "A light source of wavelength 520 nm emits 1.04 × 10¹⁵ photons per second. A second source of wavelength 460 nm produces 1.38 × 10¹⁵ photons per second. The ratio of power of the second source to the first is:",
+    options: [
+      "1.00",
+      "1.02",
+      "1.5",
+      "0.98"
+    ],
+    answer: 1
+  },
+  {
+    question: "If the mean wavelength of sunlight is 550 nm and its mean power is 3.8 × 10²⁶ W, the number of photons emitted per second is of the order of:",
+    options: [
+      "10⁴⁵",
+      "10⁴²",
+      "10⁵⁴",
+      "10⁵¹"
+    ],
+    answer: 0
+  },
+  {
+    question: "The threshold wavelength for a metal surface whose photoelectric work function is 3.313 eV is:",
+    options: [
+      "4125 Å",
+      "3750 Å",
+      "6000 Å",
+      "2062.5 Å"
+    ],
+    answer: 1
+  },
+  {
+    question: "Light of wavelength 500 nm is incident on a metal plate having photoelectric work function 1.235 eV. The kinetic energy of emitted photoelectrons is:",
+    options: [
+      "0.58 eV",
+      "2.48 eV",
+      "1.24 eV",
+      "1.16 eV"
+    ],
+    answer: 0
+  },
+  {
+    question: "Photons of wavelength λ are incident on a metal. The most energetic electrons are bent into a circular arc of radius R by a perpendicular magnetic field B. The work function is:",
+    options: [
+      "hc/λ - me + e²B²R²/(2me)",
+      "hc/λ + 2me[eBR/(2me)]²",
+      "hc/λ - mec² - e²B²R²/(2me)",
+      "hc/λ - 2me[eBR/(2me)]²"
+    ],
+    answer: 3
+  },
+  {
+    question: "The work functions of metals A, B and C are 1.92 eV, 2.0 eV and 5.0 eV respectively. Which metals emit photoelectrons when illuminated with radiation of wavelength 4100 Å?",
+    options: [
+      "A only",
+      "Both A and B",
+      "All these metals",
+      "None"
+    ],
+    answer: 1
+  },
+  {
+    question: "Emission of electrons by the absorption of heat energy is called:",
+    options: [
+      "Photoelectric emission",
+      "Field emission",
+      "Thermionic emission",
+      "Secondary emission"
+    ],
+    answer: 2
+  }
+];
+
+    // Render questions
+    const listContainer = document.getElementById('questions-list');
+    questions.forEach((q, qIdx) => {
+      const card = document.createElement('div');
+      card.className = 'q-card';
+      let optionsHTML = '';
+      q.options.forEach((opt, optIdx) => {
+        optionsHTML += `
+          <label class="opt-container">
+            <input type="radio" name="q${qIdx}" value="${optIdx}" required> ${opt}
+          </label>
+        `;
+      });
+      card.innerHTML = `<p class="q-text"><strong>Q${qIdx + 1}.</strong> ${q.question}</p><div>${optionsHTML}</div>`;
+      listContainer.appendChild(card);
+    });
+
+    // Form submission
+    document.getElementById('quiz-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const selectedSection = document.getElementById('section-select').value;
+      const selectedName = document.getElementById('name-select').value;
+
+      let score = 0;
+      questions.forEach((q, idx) => {
+        const selected = document.querySelector(`input[name="q${idx}"]:checked`);
+        if (selected && parseInt(selected.value) === q.answer) {
+          score++;
+        }
+      });
+
+      const payload = {
+        section: selectedSection,
+        name: selectedName,
+        chapter: CHAPTER_NUMBER,
+        score: score
+      };
+
+      document.getElementById('quiz-form').classList.add('hidden');
+      document.getElementById('results-panel').classList.remove('hidden');
+      document.getElementById('score-text').innerText = `Score: ${score} / ${questions.length}`;
+
+      fetch(WEB_APP_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      }).catch(err => console.error("Error writing score:", err));
+    });
+  </script>
+</body>
+</html>
